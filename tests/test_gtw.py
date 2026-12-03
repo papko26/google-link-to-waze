@@ -135,6 +135,13 @@ def test_normalize_user_input(text, expected):
     ("https://maps.google.com/?cid=1", True),
     ("google.com/maps?q=10.12,20.34", True),
     ("https://consent.google.com/x", True),
+    ("https://www.google.fr/maps/place/X/@43.66,1.38,18z", True),
+    ("https://www.google.co.uk/maps/@51.5,-0.1,15z", True),
+    ("https://maps.google.com.br/?cid=1", True),
+    ("https://google.de/maps", True),
+    ("https://google.fr.evil.com/", False),
+    ("https://evilgoogle.fr/", False),
+    ("https://google.co.uk.evil.com/", False),
     ("https://evil.com/maps/@34.1,33.1", False),
     ("https://google.com.evil.com/", False),
     ("https://evilgoogle.com/", False),
@@ -185,6 +192,12 @@ def test_resolve_url_follows_google_redirects(fake_net):
     redirects["https://maps.app.goo.gl/x"] = "https://www.google.com/maps/place/A"
     redirects["https://www.google.com/maps/place/A"] = "/maps/place/B"
     assert gtw.resolve_url("https://maps.app.goo.gl/x") == "https://www.google.com/maps/place/B"
+
+
+def test_resolve_url_follows_regional_google_redirects(fake_net):
+    redirects, _, _ = fake_net
+    redirects["https://maps.app.goo.gl/x"] = "https://www.google.fr/maps/place/A/@43.66,1.38,18z"
+    assert gtw.resolve_url("https://maps.app.goo.gl/x") == "https://www.google.fr/maps/place/A/@43.66,1.38,18z"
 
 
 def test_resolve_url_does_not_leave_google(fake_net):
