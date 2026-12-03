@@ -419,6 +419,9 @@ def hex_to_decimal(hex_string):
         logger.error("Invalid hexadecimal string")
         return None
     
+GOOGLE_REGIONAL_DOMAIN = re.compile(r"^(?:[a-z0-9-]+\.)*google\.(?:co\.|com\.)?[a-z]{2}$")
+
+
 def is_valid_google_url(url: str) -> bool:
     """
     Validates the given URL based on the following criteria:
@@ -465,7 +468,9 @@ def is_valid_google_url(url: str) -> bool:
     # Step 3: Check domain against allowlist
     valid_google_domains = ["maps.app.goo.gl", "maps.google.com", "www.google.com", "google.com", "goo.gl"]
     netloc = parsed.netloc.lower()
-    if not any(netloc == d or netloc.endswith("." + d) for d in valid_google_domains):
+    # regional google domains (google.fr, google.co.uk, google.com.br), short links now redirect there
+    if not any(netloc == d or netloc.endswith("." + d) for d in valid_google_domains) \
+            and not GOOGLE_REGIONAL_DOMAIN.match(netloc):
         logger.debug(f"url domain not in allowed list: {netloc}")
         return False
 
